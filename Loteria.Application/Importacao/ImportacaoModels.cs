@@ -1,9 +1,11 @@
 namespace Loteria.Application.Importacao;
 
 public record ImportarApostasRequest(
-    string Numero,
+    // Concurso já cadastrado que receberá as apostas; os dados abaixo só valem quando ele não é informado
+    int? ConcursoId,
+    string? Numero,
     string? Descricao,
-    DateTime DataSorteio,
+    DateTime? DataSorteio,
     decimal PremioEstimado,
     string Csv,
     // true = apenas valida e devolve a prévia, sem gravar nada

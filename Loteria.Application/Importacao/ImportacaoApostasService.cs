@@ -12,34 +12,15 @@ public class ImportacaoApostasService(IConcursoRepository concursos)
 
     public async Task<ImportacaoResultado> ImportarAsync(ImportarApostasRequest request)
     {
-        var numero = request.Numero.Trim();
-        if (numero.Length == 0 || !numero.All(char.IsAsciiDigit))
-            throw new ImportacaoException("Informe o número do concurso usando apenas dígitos.");
-
         var linhas = CsvApostasParser.Ler(request.Csv);
         if (linhas.Count == 0)
             throw new ImportacaoException("O arquivo não tem nenhuma aposta.");
 
-        var concurso = await concursos.GetByNumeroAsync(numero);
-        var concursoNovo = concurso is null;
+        var concurso = await ObterConcursoAsync(request);
+        var concursoNovo = concurso.Id == 0;
 
-        if (concurso is null)
-        {
-            if (string.IsNullOrWhiteSpace(request.Descricao))
-                throw new ImportacaoException("Informe a descrição do novo concurso.");
-
-            concurso = new Concurso
-            {
-                Numero = numero,
-                Descricao = request.Descricao.Trim(),
-                DataSorteio = request.DataSorteio,
-                PremioEstimado = request.PremioEstimado
-            };
-        }
-        else if (concurso.Status != "ABERTO")
-        {
-            throw new ImportacaoException($"O concurso {numero} não está aberto para apostas.");
-        }
+        if (concurso.Status != "ABERTO")
+            throw new ImportacaoException($"O concurso {concurso.Numero} não está aberto para apostas.");
 
         // Permite reimportar o mesmo arquivo sem duplicar as apostas já gravadas
         var chaves = new HashSet<string>();
@@ -77,6 +58,33 @@ public class ImportacaoApostasService(IConcursoRepository concursos)
 
         return new ImportacaoResultado($"{concurso.Numero} - {concurso.Descricao}", concursoNovo, gravar,
             validas, rejeitadas);
+    }
+
+    private async Task<Concurso> ObterConcursoAsync(ImportarApostasRequest request)
+    {
+        if (request.ConcursoId is int id)
+            return await concursos.GetByIdAsync(id)
+                ?? throw new ImportacaoException("O concurso escolhido não existe mais.");
+
+        var numero = request.Numero?.Trim() ?? "";
+        if (numero.Length == 0 || !numero.All(char.IsAsciiDigit))
+            throw new ImportacaoException("Informe o número do concurso usando apenas dígitos.");
+
+        if (await concursos.GetByNumeroAsync(numero) is { } existente)
+            return existente;
+
+        if (string.IsNullOrWhiteSpace(request.Descricao))
+            throw new ImportacaoException("Informe a descrição do novo concurso.");
+        if (request.DataSorteio is not DateTime dataSorteio)
+            throw new ImportacaoException("Informe a data do sorteio do novo concurso.");
+
+        return new Concurso
+        {
+            Numero = numero,
+            Descricao = request.Descricao.Trim(),
+            DataSorteio = dataSorteio,
+            PremioEstimado = request.PremioEstimado
+        };
     }
 
     private static string? Validar(LinhaCsv linha, out int[] numeros)
