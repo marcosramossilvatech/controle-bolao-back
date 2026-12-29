@@ -1,5 +1,6 @@
 using Loteria.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Loteria.Infrastructure.Data;
 
@@ -26,12 +27,21 @@ public class AppDbContext : DbContext
             .HasForeignKey(a => a.ConcursoId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        modelBuilder.Entity<Concurso>()
+            .Property(c => c.PremioEstimado)
+            .HasPrecision(18, 2);
+
+        // O datetime do MySQL não guarda fuso: grava em UTC e devolve marcado como UTC.
+        var utcConverter = new ValueConverter<DateTime, DateTime>(
+            v => v.Kind == DateTimeKind.Local ? v.ToUniversalTime() : v,
+            v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+
         foreach (var entity in modelBuilder.Model.GetEntityTypes())
         {
             foreach (var property in entity.GetProperties()
                          .Where(p => p.ClrType == typeof(DateTime)))
             {
-                property.SetColumnType("timestamp with time zone");
+                property.SetValueConverter(utcConverter);
             }
         }
     }
