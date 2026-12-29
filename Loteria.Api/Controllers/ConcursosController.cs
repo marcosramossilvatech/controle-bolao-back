@@ -1,3 +1,4 @@
+using Loteria.Application.Importacao;
 using Loteria.Application.Interfaces;
 using Loteria.Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
@@ -34,6 +35,20 @@ public class ConcursosController : ControllerBase
     {
         var created = await _repository.CreateAsync(concurso);
         return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+    }
+
+    [HttpPost("importar")]
+    public async Task<ActionResult<ImportacaoResultado>> Importar(
+        ImportarApostasRequest request, [FromServices] ImportacaoApostasService importacao)
+    {
+        try
+        {
+            return Ok(await importacao.ImportarAsync(request));
+        }
+        catch (ImportacaoException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpPut("{id}")]

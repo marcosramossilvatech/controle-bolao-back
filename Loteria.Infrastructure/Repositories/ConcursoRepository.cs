@@ -24,6 +24,11 @@ public class ConcursoRepository : IConcursoRepository
         return await _context.Concursos.FindAsync(id);
     }
 
+    public async Task<Concurso?> GetByNumeroAsync(string numero)
+    {
+        return await _context.Concursos.FirstOrDefaultAsync(c => c.Numero == numero);
+    }
+
     public async Task<Concurso> CreateAsync(Concurso concurso)
     {
         _context.Concursos.Add(concurso);
@@ -52,5 +57,15 @@ public class ConcursoRepository : IConcursoRepository
         return await _context.Apostas
             .Where(a => a.ConcursoId == concursoId)
             .ToListAsync();
+    }
+
+    public async Task SalvarComApostasAsync(Concurso concurso, IReadOnlyCollection<Aposta> apostas)
+    {
+        if (concurso.Id == 0) _context.Concursos.Add(concurso);
+
+        foreach (var aposta in apostas) aposta.Concurso = concurso;
+        _context.Apostas.AddRange(apostas);
+
+        await _context.SaveChangesAsync();
     }
 }
