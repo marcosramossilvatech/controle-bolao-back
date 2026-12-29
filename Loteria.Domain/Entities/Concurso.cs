@@ -20,6 +20,6 @@ public class Concurso
     
     public string NumerosSorteados { get; set; } = "[]"; // Armazenado como JSON string: "[1, 2, 3...]"
 
-    // Propriedade auxiliar não mapeada se necessário, mas para SQLite simples vamos usar string
+    // Propriedade auxiliar não mapeada se necessário, mas por simplicidade vamos usar string
     // Em produção usaria ValueConverter do EF Core
 }

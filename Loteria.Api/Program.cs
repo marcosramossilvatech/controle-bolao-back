@@ -12,9 +12,15 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// DB Context (PostgreSQL)
+// DB Context (MySQL)
+// A connection string vem de user-secrets (local) ou da variável de ambiente
+// ConnectionStrings__DefaultConnection (produção); nunca do appsettings versionado.
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new InvalidOperationException("Connection string 'DefaultConnection' não configurada.");
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 0))));
 
 // Dependency Injection
 builder.Services.AddScoped<IConcursoRepository, ConcursoRepository>();
