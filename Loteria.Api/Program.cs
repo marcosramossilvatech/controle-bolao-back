@@ -1,3 +1,4 @@
+using Loteria.Application.Importacao;
 using Loteria.Application.Interfaces;
 using Loteria.Infrastructure.Data;
 using Loteria.Infrastructure.Repositories;
@@ -25,6 +26,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // Dependency Injection
 builder.Services.AddScoped<IConcursoRepository, ConcursoRepository>();
 builder.Services.AddScoped<IApostaRepository, ApostaRepository>();
+builder.Services.AddScoped<ImportacaoApostasService>();
 
 // CORS (Allow Front)
 //builder.Services.AddCors(options =>
