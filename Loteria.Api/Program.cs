@@ -42,7 +42,8 @@ builder.Services.AddCors(options =>
                 "http://localhost:4200",
                 "http://localhost:5227",
                 "https://localhost:5227",
-                "https://controle-bolao-front.vercel.app"
+                "https://controle-bolao-front.vercel.app",
+                "https://bolao-web.7hzpld.easypanel.host"
             )
             .AllowAnyHeader()
             .AllowAnyMethod());
