@@ -1,5 +1,6 @@
 using Loteria.Application.Interfaces;
 using Loteria.Domain.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Loteria.Api.Controllers;
@@ -18,6 +19,9 @@ public class ApostasController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Aposta>> Post(Aposta aposta)
     {
+        // Um concurso embutido no JSON seria criado junto com a aposta, burlando a permissão de admin
+        aposta.Concurso = null;
+
         aposta.DataRegistro = aposta.DataRegistro.Kind switch
         {
             DateTimeKind.Utc => aposta.DataRegistro,
@@ -37,6 +41,7 @@ public class ApostasController : ControllerBase
         return Ok(aposta);
     }
 
+    [Authorize(Roles = Perfis.Admin)]
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(int id, Aposta aposta)
     {
@@ -46,6 +51,7 @@ public class ApostasController : ControllerBase
         return NoContent();
     }
 
+    [Authorize(Roles = Perfis.Admin)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
