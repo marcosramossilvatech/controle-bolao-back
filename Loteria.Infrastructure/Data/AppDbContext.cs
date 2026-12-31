@@ -10,6 +10,7 @@ public class AppDbContext : DbContext
 
     public DbSet<Concurso> Concursos { get; set; }
     public DbSet<Aposta> Apostas { get; set; }
+    public DbSet<Usuario> Usuarios { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -30,6 +31,10 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Concurso>()
             .Property(c => c.PremioEstimado)
             .HasPrecision(18, 2);
+
+        modelBuilder.Entity<Usuario>()
+            .HasIndex(u => u.Login)
+            .IsUnique();
 
         // O datetime do MySQL não guarda fuso: grava em UTC e devolve marcado como UTC.
         var utcConverter = new ValueConverter<DateTime, DateTime>(

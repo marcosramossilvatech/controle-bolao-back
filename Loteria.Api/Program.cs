@@ -1,8 +1,11 @@
+using Loteria.Api;
 using Loteria.Application.Importacao;
 using Loteria.Application.Interfaces;
+using Loteria.Application.Usuarios;
 using Loteria.Infrastructure.Data;
 using Loteria.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,7 +14,18 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    // Botão "Authorize" do Swagger: cole nele o token devolvido por /api/auth/entrar
+    var esquema = new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+    };
+    options.AddSecurityDefinition("Bearer", esquema);
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement { [esquema] = [] });
+});
 
 // DB Context (MySQL)
 // A connection string vem de user-secrets (local) ou da variável de ambiente
@@ -27,6 +41,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IConcursoRepository, ConcursoRepository>();
 builder.Services.AddScoped<IApostaRepository, ApostaRepository>();
 builder.Services.AddScoped<ImportacaoApostasService>();
+builder.AddAutenticacao();
 
 // CORS (Allow Front)
 //builder.Services.AddCors(options =>
@@ -53,6 +68,18 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    // Aplica as migrations pendentes, para o deploy não depender de rodar SQL à mão
+    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+
+    var usuarios = scope.ServiceProvider.GetRequiredService<UsuariosService>();
+    if (!await usuarios.GarantirAdminInicialAsync(app.Configuration["Admin:Login"], app.Configuration["Admin:Senha"]))
+        app.Logger.LogWarning("Nenhum admin cadastrado: configure Admin__Login e Admin__Senha e reinicie a API.");
+}
+
+app.UseForwardedHeaders();
+
 // Configure the HTTP request pipeline.
 //if (app.Environment.IsDevelopment())
 //{
@@ -64,7 +91,9 @@ app.UseSwaggerUI();
 
 app.UseCors("AllowAngular");
 
+app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllers();
 

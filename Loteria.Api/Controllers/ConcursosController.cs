@@ -1,6 +1,7 @@
 using Loteria.Application.Importacao;
 using Loteria.Application.Interfaces;
 using Loteria.Domain.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Loteria.Api.Controllers;
@@ -30,6 +31,7 @@ public class ConcursosController : ControllerBase
         return Ok(concurso);
     }
 
+    [Authorize(Roles = Perfis.Admin)]
     [HttpPost]
     public async Task<ActionResult<Concurso>> Post(Concurso concurso)
     {
@@ -37,6 +39,7 @@ public class ConcursosController : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
     }
 
+    [Authorize(Roles = Perfis.Admin)]
     [HttpPost("importar")]
     public async Task<ActionResult<ImportacaoResultado>> Importar(
         ImportarApostasRequest request, [FromServices] ImportacaoApostasService importacao)
@@ -51,6 +54,7 @@ public class ConcursosController : ControllerBase
         }
     }
 
+    [Authorize(Roles = Perfis.Admin)]
     [HttpPut("{id}")]
     public async Task<IActionResult> Put(int id, Concurso concurso)
     {
@@ -59,6 +63,7 @@ public class ConcursosController : ControllerBase
         return NoContent();
     }
 
+    [Authorize(Roles = Perfis.Admin)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
