@@ -60,7 +60,8 @@ builder.Services.AddCors(options =>
                 "http://localhost:5227",
                 "https://localhost:5227",
                 "https://controle-bolao-front.vercel.app",
-                "https://bolao-web.7hzpld.easypanel.host"
+                "https://bolao-web.7hzpld.easypanel.host",
+                "https://controle-bolao.mrstech.com.br"
             )
             .AllowAnyHeader()
             .AllowAnyMethod());
